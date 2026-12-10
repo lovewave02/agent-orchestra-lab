@@ -32,7 +32,7 @@ def log_run(run: AgentRun) -> None:
     init_db()
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute(
-            'INSERT INTO runs (task_id, agent, output, success, latency_ms, token_cost) VALUES (?, ?, ?, ?, ?, ?)',
+            'INSERT INTO runs (task_id, agent, output, success, latency_ms, token_cost, created_at) VALUES (?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))',
             (
                 run.task_id,
                 run.agent,
@@ -40,6 +40,7 @@ def log_run(run: AgentRun) -> None:
                 1 if run.success else 0,
                 run.latency_ms,
                 run.token_cost,
+                run.created_at or None,
             ),
         )
         conn.commit()
